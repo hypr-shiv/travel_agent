@@ -1,0 +1,65 @@
+import asyncio
+from google.adk.agents import LlmAgent
+from google.adk.runners import InMemoryRunner
+from google.adk.tools.preload_memory_tool import PreloadMemoryTool
+from google.genai.types import Content, Part
+from dotenv import load_dotenv
+
+load_dotenv()
+
+agents = LlmAgent(
+    model="gemini-3.5-flash-lite",
+    name="flightAgent",
+    description="""
+    Your department city is{department}.
+    Tell me the optimal route between the flight 
+    """,
+    tools=[PreloadMemoryTool()]
+)
+
+runner = InMemoryRunner(agent=agents,app_name="Agent")
+
+async def run_dialogue():
+    session_id="session_1"
+
+    await runner.session_service.create_session(
+        app_name=runner.app_name,
+        user_id="user1",
+        session_id=session_id,
+    )
+
+    print("User: I am travelling to tokyo")
+    content = Content(role="user", parts=[Part(text="I am travelling to tokyo")])
+
+
+    async for event in runner.run_async(user_id="user1",session_id=session_id,new_message=content):
+        if event.content and event.content.parts and event.author !="user":
+            for part in event.content.parts:
+                if part.text:
+                    print(f"Agent: {part.text}")
+
+# After the consevation adding the memory
+    session = await runner.session_service.get_session(
+        app_name=runner.app_name,
+        user_id="user1",
+        session_id=session_id
+
+    )
+    await runner.memory_service.add_session_to_memory(session)
+    print("\n")
+    print(f"where i am travelling")
+    content= Content(role="user",parts=[Part(text="where i am travelling")])
+
+    async for event in runner.run_async(user_id="user1",session_id=session_id,new_message=content):
+        if event.content and event.content.parts and event.author !="user":
+            for part in event.content.parts:
+                if part.text:
+                    print(f"Agent: {part.text}")
+
+
+
+
+asyncio.run(run_dialogue())
+
+
+
