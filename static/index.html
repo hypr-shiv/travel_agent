@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Agent — ADK AI Travel Website</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="site-container">
+    <!-- Top Website Navbar -->
+    <nav class="navbar">
+      <div class="brand">
+        <div class="brand-logo">TA</div>
+        <div>
+          <div class="brand-title">TRAVEL AGENT</div>
+          <div class="brand-sub">Google ADK Coordinator • Gemini &amp; Groq</div>
+        </div>
+      </div>
+      <div class="nav-badges">
+        <span class="badge badge-lime">✓ Input + Output Filter</span>
+        <span class="badge badge-purple">⚡ Flight • Hotel • Activity</span>
+        <span class="badge badge-coral" id="rateBadge">⏱ 0 / 10 Used (60s)</span>
+        <span class="badge badge-sky">📋 Audit Logged</span>
+      </div>
+    </nav>
+
+    <!-- Single Unified Website Frame -->
+    <main class="website-frame">
+      <!-- Gradient Hero -->
+      <header class="hero-banner">
+        <div class="hero-copy">
+          <h1>LET'S BUILD A TRIP</h1>
+          <p>
+            <span class="dot-live"></span>
+            <span id="sessionLabel">Session: web_session</span>
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="newSessionBtn" class="btn" type="button">+ New Session</button>
+        </div>
+      </header>
+
+      <!-- Website Page Navigation -->
+      <div class="site-tabs">
+        <button class="site-tab active" type="button" data-view="viewPlanner">💬 AI Planner &amp; Chat</button>
+        <button class="site-tab" type="button" data-view="viewTools">💱 Currency &amp; Budget</button>
+        <button class="site-tab" type="button" data-view="viewAudit">📋 State &amp; Audit Log</button>
+      </div>
+
+      <!-- View 1: Coordinator Chat -->
+      <section id="viewPlanner" class="view-panel active">
+        <div class="chat-surface">
+          <div id="chatLog" class="chat-log">
+            <div class="msg msg-agent">
+              <span class="msg-author">travel_agent</span>
+              <div class="msg-body">
+                <p>Welcome! Ask about flights, hotels, activities, currency conversion, or trip budgets. Your trip details persist in <code>session.state</code>, inputs/outputs are filtered, and every turn is logged.</p>
+              </div>
+            </div>
+          </div>
+
+          <form id="chatForm" class="chat-compose">
+            <div class="compose-row">
+              <input id="chatInput" class="neo-input" placeholder="Ask travel_agent anything (flights, hotels, activities, budget, currency)..." autocomplete="off" />
+              <button id="sendBtn" class="btn btn-purple" type="submit">Send</button>
+            </div>
+            <div class="chip-row">
+              <button class="chip" type="button" data-prompt="What are the best nonstop or 1-stop flights from New York to Tokyo?">Flights (flight_agent)</button>
+              <button class="chip" type="button" data-prompt="Recommend mid-range hotels in Tokyo near good transit.">Hotels (hotel_agent)</button>
+              <button class="chip" type="button" data-prompt="Curate a 2-day Tokyo sightseeing and food itinerary.">Activities (activity_curator)</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- View 3: Currency Converter & Budget Calculator -->
+      <section id="viewTools" class="view-panel">
+        <div class="panel-box">
+          <h3><span>💱 World Currency Converter</span><span id="currencyCountBadge" class="muted-note">160+ world currencies</span></h3>
+          <div class="form-grid-2" style="margin-bottom: 12px;">
+            <div>
+              <label class="field-label" for="convAmount">Amount</label>
+              <input id="convAmount" class="neo-input mono-input" type="number" min="0" step="any" value="100" />
+            </div>
+            <div>
+              <label class="field-label" for="convSearch">Search All World Currencies</label>
+              <input id="convSearch" class="neo-input" type="search" placeholder="Filter by country, name, or code (e.g. Rupee, BRL, Won, Euro)..." autocomplete="off" />
+            </div>
+          </div>
+          <div class="conv-pair-row">
+            <div>
+              <label class="field-label" for="convFrom">From Currency</label>
+              <select id="convFrom" class="neo-input mono-input">
+                <option value="USD" selected>USD — US Dollar</option>
+                <option value="EUR">EUR — Euro</option>
+                <option value="GBP">GBP — British Pound</option>
+                <option value="INR">INR — Indian Rupee</option>
+                <option value="JPY">JPY — Japanese Yen</option>
+              </select>
+            </div>
+            <button id="swapCurrencyBtn" class="btn btn-swap" type="button" title="Swap currencies" aria-label="Swap currencies">⇄</button>
+            <div>
+              <label class="field-label" for="convTo">To Currency</label>
+              <select id="convTo" class="neo-input mono-input">
+                <option value="EUR" selected>EUR — Euro</option>
+                <option value="USD">USD — US Dollar</option>
+                <option value="GBP">GBP — British Pound</option>
+                <option value="INR">INR — Indian Rupee</option>
+                <option value="JPY">JPY — Japanese Yen</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <button id="convertBtn" class="btn btn-lime" type="button">Convert Currency</button>
+          </div>
+          <div id="convResult" class="result-strip">Select any two world currencies and click Convert Currency.</div>
+        </div>
+
+        <div class="panel-box">
+          <h3><span>🧮 Trip Budget Calculator</span><span class="muted-note">calculate_budget</span></h3>
+          <div class="form-grid-4">
+            <div>
+              <label class="field-label" for="budDays">Days</label>
+              <input id="budDays" class="neo-input mono-input" type="number" min="1" value="3" />
+            </div>
+            <div>
+              <label class="field-label" for="budTravelers">Travelers</label>
+              <input id="budTravelers" class="neo-input mono-input" type="number" min="1" value="1" />
+            </div>
+            <div>
+              <label class="field-label" for="budCurrency">Currency</label>
+              <select id="budCurrency" class="neo-input mono-input">
+                <option value="USD" selected>USD — US Dollar</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="budFlight">Flight Cost</label>
+              <input id="budFlight" class="neo-input mono-input" type="number" min="0" value="750" />
+            </div>
+            <div>
+              <label class="field-label" for="budHotel">Hotel / Night</label>
+              <input id="budHotel" class="neo-input mono-input" type="number" min="0" value="140" />
+            </div>
+            <div>
+              <label class="field-label" for="budFood">Food / Day</label>
+              <input id="budFood" class="neo-input mono-input" type="number" min="0" value="50" />
+            </div>
+            <div>
+              <label class="field-label" for="budActivities">Activities / Day</label>
+              <input id="budActivities" class="neo-input mono-input" type="number" min="0" value="35" />
+            </div>
+            <div>
+              <label class="field-label" for="budTransport">Transport / Day</label>
+              <input id="budTransport" class="neo-input mono-input" type="number" min="0" value="15" />
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <button id="budgetBtn" class="btn btn-purple" type="button">Calculate Budget</button>
+          </div>
+          <div id="budgetResult" class="result-strip">Click Calculate Budget to total trip expenses.</div>
+        </div>
+      </section>
+
+      <!-- View 4: Session State & Audit Log -->
+      <section id="viewAudit" class="view-panel">
+        <div class="panel-box">
+          <h3>
+            <span>🗂️ Persisted Session State</span>
+            <button id="refreshStateBtn" class="btn btn-sm" type="button">Refresh State</button>
+          </h3>
+          <div id="statePills" class="state-pill-list">
+            <span class="muted-note">No trip fields saved yet.</span>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h3>
+            <span>📋 Audit Log (audit_log.jsonl)</span>
+            <button id="refreshAuditBtn" class="btn btn-sm" type="button">Refresh Log</button>
+          </h3>
+          <div id="auditList">
+            <span class="muted-note">No audit entries loaded yet.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

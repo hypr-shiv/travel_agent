@@ -224,3 +224,4 @@ __marimo__/
 
 # Google ADK local storage
 .adk/
+audit_log.jsonl
